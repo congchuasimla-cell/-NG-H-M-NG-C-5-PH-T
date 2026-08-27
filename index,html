@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đồng hồ đếm ngược thảo luận</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background-color: #f0f2f5;
+    }
+
+    .container {
+      background-color: #f0f7fa;
+      width: 480px;
+      padding: 30px 20px;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Tiêu đề trên */
+    .header-badge {
+      background-color: #0b62a4;
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: bold;
+      padding: 10px 40px;
+      border-radius: 12px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 25px;
+    }
+
+    /* Vòng tròn đồng hồ */
+    .timer-circle-box {
+      position: relative;
+      width: 260px;
+      height: 260px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .svg-ring {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform: rotate(-90deg);
+    }
+
+    .ring-bg {
+      fill: #ffffff;
+      stroke: #e2e8f0;
+      stroke-width: 8;
+    }
+
+    .ring-progress {
+      fill: transparent;
+      stroke: #2e7d5b; /* Màu xanh lá đậm giống ảnh */
+      stroke-width: 8;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 1s linear;
+    }
+
+    .time-display {
+      position: relative;
+      font-size: 58px;
+      font-weight: 800;
+      color: #0b62a4;
+      letter-spacing: 1px;
+    }
+
+    /* Lời nhắn dưới */
+    .footer-msg {
+      margin-top: 25px;
+      font-size: 19px;
+      font-weight: 700;
+      color: #4a5568;
+    }
+
+    /* Nút điều khiển */
+    .controls {
+      margin-top: 20px;
+      display: flex;
+      gap: 12px;
+    }
+
+    button {
+      background-color: #0b62a4;
+      color: white;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background-color: #084c80;
+    }
+
+    button.reset-btn {
+      background-color: #718096;
+    }
+
+    button.reset-btn:hover {
+      background-color: #4a5568;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header-badge">Thời gian thảo luận</div>
+
+    <div class="timer-circle-box">
+      <svg class="svg-ring" width="260" height="260">
+        <circle class="ring-bg" cx="130" cy="130" r="115" />
+        <circle class="ring-progress" id="progress-circle" cx="130" cy="130" r="115" stroke-dasharray="722.5" stroke-dashoffset="0" />
+      </svg>
+      <div class="time-display" id="time-text">05:00</div>
+    </div>
+
+    <div class="footer-msg">Cố gắng hoàn thành đúng thời gian nhé!</div>
+
+    <div class="controls">
+      <button id="start-btn" onclick="toggleTimer()">Bắt đầu</button>
+      <button class="reset-btn" onclick="resetTimer()">Đặt lại</button>
+    </div>
+  </div>
+
+  <script>
+    const TOTAL_TIME = 5 * 60; // 5 phút = 300 giây
+    let timeLeft = TOTAL_TIME;
+    let timerInterval = null;
+    let isRunning = false;
+
+    const timeDisplay = document.getElementById('time-text');
+    const startBtn = document.getElementById('start-btn');
+    const progressCircle = document.getElementById('progress-circle');
+
+    const radius = 115;
+    const circumference = 2 * Math.PI * radius; // ~722.56
+    progressCircle.style.strokeDasharray = `${circumference}`;
+
+    function updateDisplay() {
+      const minutes = Math.floor(timeLeft / 60);
+      const seconds = timeLeft % 60;
+      timeDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+      // Tính toán đường viền tròn
+      const offset = circumference - (timeLeft / TOTAL_TIME) * circumference;
+      progressCircle.style.strokeDashoffset = offset;
+    }
+
+    function toggleTimer() {
+      if (isRunning) {
+        clearInterval(timerInterval);
+        startBtn.textContent = 'Tiếp tục';
+        isRunning = false;
+      } else {
+        if (timeLeft <= 0) resetTimer();
+        timerInterval = setInterval(() => {
+          if (timeLeft > 0) {
+            timeLeft--;
+            updateDisplay();
+          } else {
+            clearInterval(timerInterval);
+            isRunning = false;
+            startBtn.textContent = 'Bắt đầu';
+            alert('Đã hết thời gian thảo luận!');
+          }
+        }, 1000);
+        startBtn.textContent = 'Tạm dừng';
+        isRunning = true;
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      isRunning = false;
+      timeLeft = TOTAL_TIME;
+      startBtn.textContent = 'Bắt đầu';
+      updateDisplay();
+    }
+
+    updateDisplay();
+  </script>
+
+</body>
+</html>
